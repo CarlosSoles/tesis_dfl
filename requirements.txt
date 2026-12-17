@@ -1,0 +1,23 @@
+# Entorno del sistema DFL — Grupo Cimenta
+#
+# Entorno verificado: Python 3.14 (venv creado con --system-site-packages).
+# Las versiones anotadas son las que quedaron instaladas en el equipo.
+# Si PyPI no está accesible, este entorno igual funciona: el proyecto cae a CSV
+# cuando pyarrow no está disponible.
+
+pandas==2.3.3
+numpy==2.3.5
+matplotlib==3.10.7
+seaborn==0.13.2
+scikit-learn==1.7.2
+scipy==1.16.3
+
+# lectura/escritura del Excel
+openpyxl==3.1.5
+
+# opcionales: si se instalan, el proyecto usa parquet y exporta a Excel más rápido
+# pyarrow>=15
+# statsmodels>=0.14
+# nbformat>=5.10
+# nbconvert>=7.16
+# jupyterlab>=4.1

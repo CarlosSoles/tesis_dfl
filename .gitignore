@@ -1,0 +1,24 @@
+# Entorno local
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Datos intermedios y procesados (se regeneran con los notebooks)
+data/interim/*
+data/processed/*
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# Salidas (se regeneran)
+outputs/figuras/*
+outputs/tablas/*
+outputs/logs/*
+!outputs/figuras/.gitkeep
+!outputs/tablas/.gitkeep
+!outputs/logs/.gitkeep
+
+# Sistema
+Thumbs.db
+desktop.ini
+~$*
