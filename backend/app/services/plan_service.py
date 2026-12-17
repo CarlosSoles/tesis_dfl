@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from uuid import UUID
 
 import numpy as np
 from sqlalchemy.orm import Session
@@ -16,9 +17,9 @@ from app.db.models import (
     User,
     WeeklyFileStatus,
 )
-from app.ml.decision_costs import evaluar_plan
+from app.ml.decision_costs import evaluar_acciones, evaluar_plan
 from app.ml.optimizer import resolver_mochila
-from app.repositories.purchase_plan_repository import get_by_id
+from app.repositories.purchase_plan_repository import get_by_id, list_items
 from app.repositories.raw_order_repository import list_by_weekly_file
 from app.repositories.weekly_file_repository import get_by_week
 from app.services.prediction_service import predict_cash_for_week
@@ -119,6 +120,71 @@ def _action_reason(action: str) -> str:
     return "No seleccionado; postergar por menor costo que financiar."
 
 
+def adjust_plan(
+    db: Session,
+    plan_id,
+    user: User,
+    changes: list[tuple[UUID, PlanAction]],
+) -> PurchasePlan:
+    plan = get_by_id(db, plan_id)
+    if plan is None:
+        raise PlanNotFoundError("Plan no encontrado.")
+    if plan.status not in (PlanStatus.DRAFT, PlanStatus.ADJUSTED):
+        raise PlanDecisionError("El plan ya tiene una decisión final.")
+
+    items = list_items(db, plan.id)
+    items_by_id = {item.id: item for item in items}
+    for item in items:
+        if item.original_action is None:
+            item.original_action = item.action
+    for item_id, action in changes:
+        if item_id not in items_by_id:
+            raise PlanDataError("El ítem no pertenece al plan.")
+        items_by_id[item_id].action = action
+        items_by_id[item_id].selected = action == PlanAction.COMPRAR
+        items_by_id[item_id].reason = _action_reason(action.value)
+
+    if plan.original_costo_total_estimado is None:
+        plan.original_sobrecosto_estimado = plan.sobrecosto_estimado
+        plan.original_margen_no_realizado_estimado = plan.margen_no_realizado_estimado
+        plan.original_costo_total_estimado = plan.costo_total_estimado
+        plan.original_nivel_atencion = plan.nivel_atencion
+    utility = np.array([float(item.margin) for item in items])
+    cost = np.array([float(item.cost) for item in items])
+    sale = np.array([float(item.sale_amount) for item in items])
+    result = evaluar_acciones(
+        utility,
+        cost,
+        sale,
+        [item.action.value for item in items],
+        float(plan.cash_projection),
+    )
+    plan.sobrecosto_estimado = result["sobrecosto"]
+    plan.margen_no_realizado_estimado = result["margen_no_realizado"]
+    plan.costo_total_estimado = result["costo_total"]
+    plan.nivel_atencion = result["nivel_atencion"]
+    plan.status = PlanStatus.ADJUSTED
+    plan.adjusted_at = datetime.now(UTC)
+    plan.updated_at = datetime.now(UTC)
+    db.add(
+        AuditLog(
+            user_id=user.id,
+            action="plan_adjusted",
+            entity_type="purchase_plan",
+            entity_id=str(plan.id),
+            details={
+                "changes": [
+                    {"item_id": str(item_id), "action": action.value} for item_id, action in changes
+                ],
+                "costo_total": float(plan.costo_total_estimado),
+            },
+        )
+    )
+    db.commit()
+    db.refresh(plan)
+    return plan
+
+
 def register_decision(
     db: Session,
     plan_id,
@@ -129,7 +195,7 @@ def register_decision(
     plan = get_by_id(db, plan_id)
     if plan is None:
         raise PlanNotFoundError("Plan no encontrado.")
-    if plan.status != PlanStatus.DRAFT:
+    if plan.status not in (PlanStatus.DRAFT, PlanStatus.ADJUSTED):
         raise PlanDecisionError("El plan ya tiene una decisión registrada.")
     if decision in (DecisionType.ADJUSTED, DecisionType.REJECTED) and not (
         comment and comment.strip()

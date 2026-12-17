@@ -96,11 +96,21 @@ El archivo queda en `backend/models/caja_dfl_v1.json`.
 | GET | `/api/v1/weekly-files` | Lista de archivos. |
 | GET | `/api/v1/weekly-files/{id}` | Detalle de un archivo. |
 | POST | `/api/v1/weeks/{week_iso}/predict-cash` | Predicción de caja t+2. |
+| GET | `/api/v1/weeks/{week_iso}/planning-context` | Contexto de la semana objetivo. |
+| GET | `/api/v1/predictions` | Historial de predicciones. |
 | GET | `/api/v1/models/active` | Metadatos del modelo. |
+| GET | `/api/v1/models` | Versiones registradas del modelo. |
+| POST | `/api/v1/models/{id}/activate` | Activar una versión del modelo. |
 | POST | `/api/v1/plans` | Generar plan semanal. |
 | GET | `/api/v1/plans` | Lista de planes. |
 | GET | `/api/v1/plans/{id}` | Detalle del plan. |
+| PATCH | `/api/v1/plans/{id}/items` | Ajustar órdenes y recalcular el plan. |
 | POST | `/api/v1/plans/{id}/decisions` | Aprobar, ajustar o rechazar. |
+| GET | `/api/v1/users` | Listar usuarios. |
+| POST | `/api/v1/users` | Crear usuario. |
+| PATCH | `/api/v1/users/{id}` | Actualizar rol, correo o estado. |
+| POST | `/api/v1/users/{id}/reset-password` | Restablecer contraseña. |
+| GET | `/api/v1/audit-logs` | Historial de auditoría. |
 
 ## Plantilla semanal
 

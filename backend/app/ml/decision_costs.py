@@ -61,3 +61,36 @@ def evaluar_plan(
         "financed": financed,
         "postponed": postponed,
     }
+
+
+def evaluar_acciones(
+    utilidad: np.ndarray,
+    costo: np.ndarray,
+    venta: np.ndarray,
+    acciones: list[str],
+    caja_disponible: float,
+) -> dict:
+    utility = np.asarray(utilidad, dtype=float)
+    cost = np.asarray(costo, dtype=float)
+    sale = np.asarray(venta, dtype=float)
+    action_array = np.asarray(acciones)
+    selected = action_array == "comprar"
+    financed = action_array == "financiar"
+    postponed = action_array == "postergar"
+    spend = float(cost[selected].sum())
+    deficit = max(0.0, spend - float(caja_disponible))
+    financing = deficit * FACTORING_RATE + float((cost[financed] * FACTORING_RATE).sum())
+    penalty = float((sale[postponed] * PENALTY_DAILY_RATE * DELAY_DAYS).sum())
+    overcost = financing + penalty
+    margin_lost = float(utility[~selected].sum())
+    total_sales = float(sale.sum())
+    attention = float(sale[~postponed].sum()) / total_sales if total_sales > 0 else None
+    return {
+        "sobrecosto": overcost,
+        "costo_financiero": financing,
+        "penalidad": penalty,
+        "margen_no_realizado": margin_lost,
+        "costo_total": overcost + margin_lost,
+        "nivel_atencion": attention,
+        "deficit": deficit,
+    }

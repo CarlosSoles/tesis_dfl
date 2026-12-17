@@ -93,5 +93,10 @@ class ModelService:
 
 
 @lru_cache
+def get_model_service_for_path(path: str) -> ModelService:
+    return ModelService.from_path(path)
+
+
+@lru_cache
 def get_model_service() -> ModelService:
-    return ModelService.from_path(get_settings().model_path)
+    return get_model_service_for_path(get_settings().model_path)

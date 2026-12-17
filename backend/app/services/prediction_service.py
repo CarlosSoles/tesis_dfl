@@ -5,8 +5,8 @@ from datetime import timedelta
 
 from sqlalchemy.orm import Session
 
-from app.ml.model_service import get_model_service
 from app.repositories.weekly_feature_repository import get_by_week
+from app.services.model_registry_service import get_active_model_service
 from app.services.weekly_file_validation import parse_week_iso
 
 
@@ -35,7 +35,7 @@ def predict_cash_for_week(db: Session, week_iso: str) -> PredictionResult:
     feature = get_by_week(db, week_iso)
     if feature is None:
         raise FeatureNotFoundError("No hay variables semanales para esa semana.")
-    model = get_model_service()
+    model = get_active_model_service(db)
     projection = model.predict(feature.features)
     return PredictionResult(
         feature_week_iso=week_iso,

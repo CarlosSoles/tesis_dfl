@@ -10,6 +10,7 @@ from app.db.models import User, UserRole
 from app.ml.model_service import ModelInputError, ModelLoadError
 from app.repositories.purchase_plan_repository import get_by_id, list_items, list_plans
 from app.schemas.plan import (
+    PlanAdjustmentRequest,
     PlanCreateRequest,
     PlanDecisionRequest,
     PlanItemRead,
@@ -20,6 +21,7 @@ from app.services.plan_service import (
     PlanDataError,
     PlanDecisionError,
     PlanNotFoundError,
+    adjust_plan,
     create_plan,
     register_decision,
 )
@@ -83,6 +85,27 @@ def get_purchase_plan(
     current_user: User = Depends(get_current_user),
 ) -> PurchasePlanDetail:
     plan = get_plan(db, plan_id)
+    return _detail(db, plan)
+
+
+@router.patch("/{plan_id}/items", response_model=PurchasePlanDetail)
+def adjust_plan_items(
+    plan_id: UUID,
+    payload: PlanAdjustmentRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.BUYER, UserRole.ADMIN)),
+) -> PurchasePlanDetail:
+    try:
+        plan = adjust_plan(
+            db,
+            plan_id,
+            current_user,
+            [(item.item_id, item.action) for item in payload.items],
+        )
+    except PlanNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from None
+    except (PlanDecisionError, PlanDataError) as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from None
     return _detail(db, plan)
 
 

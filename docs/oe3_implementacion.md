@@ -12,6 +12,7 @@ Migraciones aplicadas en Neon:
 - `a0e374d52b10`: campo `username` en `users`.
 - `7a51514143cf`: tablas `raw_order_lines` y `weekly_cash`.
 - `d7547f16daa8`: tablas `purchase_plans`, `plan_items` y `buyer_decisions`.
+- `3d75c5ce217c`: tablas `cash_predictions` y `model_registry`, más campos de ajuste en planes.
 
 ## Autenticación
 
@@ -106,6 +107,24 @@ POST /api/v1/weeks/{week_iso}/predict-cash
 
 La caja proyectada corresponde a la semana t+2.
 
+El registro de versiones se expone en:
+
+- `GET /api/v1/models`
+- `GET /api/v1/models/active`
+- `POST /api/v1/models/{id}/activate`
+
+El registro inicial se crea con:
+
+```powershell
+python -m app.cli.register_model --activate
+```
+
+La predicción queda persistida en `cash_predictions` y se consulta con:
+
+```text
+GET /api/v1/predictions
+```
+
 ## Plan de compras
 
 El plan usa:
@@ -120,21 +139,37 @@ Endpoints:
 - `GET /api/v1/plans`
 - `GET /api/v1/plans/{id}`
 - `POST /api/v1/plans/{id}/decisions`
+- `PATCH /api/v1/plans/{id}/items`
 
 Cada plan guarda caja proyectada, sobrecosto estimado, margen no realizado, costo total, nivel de atención, versión del modelo e ítems por orden.
 
 Las decisiones disponibles son `approved`, `adjusted` y `rejected`. La decisión queda registrada en `buyer_decisions` y `audit_log`.
+
+El ajuste del plan permite cambiar la acción por orden, recalcular el costo y comparar el plan original contra el ajustado. Los campos `original_*` y `original_action` conservan la referencia original.
+
+## Historiales y administración
+
+- `GET /api/v1/weeks/{week_iso}/planning-context`: muestra la semana objetivo, disponibilidad de features y órdenes.
+- `GET /api/v1/predictions`: historial de predicciones.
+- `GET /api/v1/weekly-files`: historial de archivos cargados.
+- `GET /api/v1/audit-logs`: historial de auditoría.
+- `GET /api/v1/users`, `POST /api/v1/users`, `PATCH /api/v1/users/{id}`, `POST /api/v1/users/{id}/reset-password`: gestión de usuarios y roles.
 
 ## Frontend
 
 La interfaz incluye:
 
 - inicio de sesión;
+- barra lateral con secciones explicadas;
+- pantalla de inicio con el flujo de tres pasos;
 - estado del modelo activo;
-- descarga de plantilla y carga semanal;
-- predicción de caja t+2;
-- generación del plan;
-- revisión y decisión del comprador.
+- descarga de plantilla, carga semanal e historial de archivos;
+- predicción de caja t+2 e historial de predicciones;
+- generación del plan, historial, detalle y ajuste por orden;
+- aprobación o rechazo del plan;
+- gestión de usuarios;
+- versiones del modelo;
+- auditoría.
 
 Compila con:
 
@@ -145,8 +180,8 @@ npm run build
 
 ## Verificación
 
-- Migraciones: `d7547f16daa8 (head)`.
-- `pytest`: 6 pruebas pasaron.
+- Migraciones: `3d75c5ce217c (head)`.
+- `pytest`: 7 pruebas pasaron.
 - `ruff`: sin errores.
 - `npm run lint`: sin errores.
 - `npm run build`: compilación correcta en `dist`.

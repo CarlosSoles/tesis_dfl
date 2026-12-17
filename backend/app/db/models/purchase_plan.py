@@ -37,6 +37,13 @@ class PlanAction(enum.StrEnum):
     POSTERGAR = "postergar"
 
 
+PLAN_ACTION_ENUM = Enum(
+    PlanAction,
+    name="plan_action",
+    values_callable=lambda enum_cls: [member.value for member in enum_cls],
+)
+
+
 class DecisionType(enum.StrEnum):
     APPROVED = "approved"
     ADJUSTED = "adjusted"
@@ -58,6 +65,17 @@ class PurchasePlan(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     margen_no_realizado_estimado: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     costo_total_estimado: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     nivel_atencion: Mapped[Decimal | None] = mapped_column(Numeric(6, 4), nullable=True)
+    original_sobrecosto_estimado: Mapped[Decimal | None] = mapped_column(
+        Numeric(14, 2), nullable=True
+    )
+    original_margen_no_realizado_estimado: Mapped[Decimal | None] = mapped_column(
+        Numeric(14, 2), nullable=True
+    )
+    original_costo_total_estimado: Mapped[Decimal | None] = mapped_column(
+        Numeric(14, 2), nullable=True
+    )
+    original_nivel_atencion: Mapped[Decimal | None] = mapped_column(Numeric(6, 4), nullable=True)
+    adjusted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[PlanStatus] = mapped_column(
         Enum(
             PlanStatus,
@@ -91,12 +109,12 @@ class PlanItem(UUIDPrimaryKeyMixin, Base):
         nullable=False,
     )
     external_order_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    original_action: Mapped[PlanAction | None] = mapped_column(
+        PLAN_ACTION_ENUM,
+        nullable=True,
+    )
     action: Mapped[PlanAction] = mapped_column(
-        Enum(
-            PlanAction,
-            name="plan_action",
-            values_callable=lambda enum_cls: [member.value for member in enum_cls],
-        ),
+        PLAN_ACTION_ENUM,
         nullable=False,
     )
     cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)

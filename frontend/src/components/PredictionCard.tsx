@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { ApiError, predictCash, type PredictionResponse } from "../api/client";
 import { currentIsoWeek, formatSoles } from "../lib/format";
 
-export default function PredictionCard() {
+export default function PredictionCard({ onPredicted }: { onPredicted?: () => void }) {
   const [weekIso, setWeekIso] = useState(currentIsoWeek());
   const [result, setResult] = useState<PredictionResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -15,6 +15,7 @@ export default function PredictionCard() {
     setError(null);
     try {
       setResult(await predictCash(weekIso));
+      onPredicted?.();
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : "Error de predicción.");
     } finally {
@@ -27,6 +28,9 @@ export default function PredictionCard() {
       <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
         Predicción de caja
       </h2>
+      <p className="mt-1 text-sm text-slate-600">
+        La semana de features es la semana t. La caja proyectada corresponde a la semana t+2.
+      </p>
       <form className="mt-3 space-y-3" onSubmit={handleSubmit}>
         <label className="block text-sm font-medium text-slate-700">
           Semana con variables cargadas

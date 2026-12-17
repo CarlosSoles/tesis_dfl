@@ -18,6 +18,7 @@ class PlanItemRead(BaseModel):
     id: UUID
     raw_order_id: UUID
     external_order_id: str
+    original_action: PlanAction | None
     action: PlanAction
     cost: float
     sale_amount: float
@@ -38,6 +39,11 @@ class PurchasePlanRead(BaseModel):
     margen_no_realizado_estimado: float
     costo_total_estimado: float
     nivel_atencion: float | None
+    original_sobrecosto_estimado: float | None
+    original_margen_no_realizado_estimado: float | None
+    original_costo_total_estimado: float | None
+    original_nivel_atencion: float | None
+    adjusted_at: datetime | None
     status: PlanStatus
     model_version: int
     created_by: UUID
@@ -52,3 +58,12 @@ class PurchasePlanDetail(PurchasePlanRead):
 class PlanDecisionRequest(BaseModel):
     decision: DecisionType
     comment: str | None = None
+
+
+class PlanItemAdjustment(BaseModel):
+    item_id: UUID
+    action: PlanAction
+
+
+class PlanAdjustmentRequest(BaseModel):
+    items: list[PlanItemAdjustment] = Field(min_length=1)

@@ -11,9 +11,7 @@ export default function ModelStatus() {
     getActiveModel()
       .then(setModel)
       .catch((cause) =>
-        setError(
-          cause instanceof ApiError ? cause.message : "No se pudo leer el modelo.",
-        ),
+        setError(cause instanceof ApiError ? cause.message : "No se pudo leer el modelo."),
       );
   }, []);
 
@@ -27,12 +25,11 @@ export default function ModelStatus() {
           <p className="font-medium text-slate-900">
             {model.model_id} · versión {model.version}
           </p>
-          <p>Alpha: {model.alpha} · sesgo: {formatSoles(model.delta)}</p>
-          <p>Entrenado hasta: {model.trained_until ?? "sin dato"}</p>
           <p>
-            Costo total de validación:{" "}
-            {formatSoles(model.validation_total_cost)}
+            Alpha: {model.alpha} · sesgo: {formatSoles(model.delta)}
           </p>
+          <p>Entrenado hasta: {model.trained_until ?? "sin dato"}</p>
+          <p>Costo total de validación: {formatSoles(model.validation_total_cost)}</p>
         </div>
       ) : error ? (
         <p className="mt-3 text-sm text-rose-700">{error}</p>
