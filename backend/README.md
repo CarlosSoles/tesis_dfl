@@ -8,6 +8,19 @@ API FastAPI del sistema de asignación de compras según disponibilidad de caja.
 - PostgreSQL en Neon.
 - Variables de entorno del archivo `.env`.
 
+## Ejecución rápida
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+API: http://localhost:8000
+
+Swagger: http://localhost:8000/docs
+
+Base de datos: http://localhost:8000/api/v1/health/db
+
 ## Desarrollo local
 
 ```powershell

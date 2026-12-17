@@ -121,30 +121,55 @@ El paso a paso de despliegue está en [`docs/despliegue.md`](docs/despliegue.md)
 
 El esqueleto usa:
 
-- PostgreSQL local con Docker Compose.
+- PostgreSQL en Neon. El archivo `backend/.env` ya apunta a Neon.
 - Backend FastAPI en `backend/`.
 - Frontend React, Vite, TypeScript y Tailwind en `frontend/`.
-- Neon como base de datos de producción.
-- Render como backend de producción.
-- Cloudflare Pages como frontend de producción.
+- Render y Cloudflare Pages para el despliegue de producción.
 
 El backend ya expone autenticación, carga semanal, predicción de caja, generación de plan y
 registro de la decisión del comprador. El frontend incluye login, carga semanal, predicción y
 revisión del plan.
 
-Comandos base:
+### Cómo ejecutar en local
+
+Abrir dos terminales de PowerShell.
+
+**Terminal 1: backend**
 
 ```powershell
-docker compose up -d db
-cd backend
-copy .env.example .env
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+cd "C:\Users\Carlos Ahumada Soles\OneDrive\Documentos\tesis\salvemos la tesis\ejecucicon_tesis\tesis_dfl\backend"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
+Verificar:
+
+- API: http://localhost:8000
+- Swagger: http://localhost:8000/docs
+- Base de datos: http://localhost:8000/api/v1/health/db
+
+**Terminal 2: frontend**
+
 ```powershell
-cd frontend
+cd "C:\Users\Carlos Ahumada Soles\OneDrive\Documentos\tesis\salvemos la tesis\ejecucicon_tesis\tesis_dfl\frontend"
 npm install
-copy .env.example .env
 npm run dev
 ```
+
+Abrir http://localhost:5173 e iniciar sesión con el usuario administrador.
+
+Si el entorno del backend no existe en otra máquina:
+
+```powershell
+cd backend
+python -m venv .venv
+uv pip install --python .\.venv\Scripts\python.exe -r requirements-dev.txt
+```
+
+Si la base de datos todavía no tiene las migraciones aplicadas:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+Para detener cualquiera de los dos procesos, usar `Ctrl+C` en su terminal.

@@ -10,11 +10,16 @@ decisión del comprador.
 ```powershell
 cd frontend
 npm install
-Copy-Item .env.example .env
 npm run dev
 ```
 
 La aplicación queda en http://localhost:5173.
+
+El archivo `.env` debe contener:
+
+```text
+VITE_API_BASE_URL=http://localhost:8000
+```
 
 ## Build para Cloudflare Pages
 
