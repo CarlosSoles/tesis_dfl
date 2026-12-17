@@ -125,9 +125,32 @@ export default function PlanDetail({
       {plan.original_costo_total_estimado !== null ? (
         <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
           <p className="font-semibold">Comparación con el plan original</p>
-          <p className="mt-1">
-            Original: {formatSoles(plan.original_costo_total_estimado)} · Ajustado:{" "}
-            {formatSoles(plan.costo_total_estimado)} · Diferencia:{" "}
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <p>
+              Costo total: {formatSoles(plan.original_costo_total_estimado)} →{" "}
+              {formatSoles(plan.costo_total_estimado)}
+            </p>
+            <p>
+              Sobrecosto: {formatSoles(plan.original_sobrecosto_estimado)} →{" "}
+              {formatSoles(plan.sobrecosto_estimado)}
+            </p>
+            <p>
+              Margen no realizado: {formatSoles(plan.original_margen_no_realizado_estimado)} →{" "}
+              {formatSoles(plan.margen_no_realizado_estimado)}
+            </p>
+            <p>
+              Atención:{" "}
+              {plan.original_nivel_atencion === null
+                ? "Sin dato"
+                : `${(plan.original_nivel_atencion * 100).toFixed(1)} %`}{" "}
+              →{" "}
+              {plan.nivel_atencion === null
+                ? "Sin dato"
+                : `${(plan.nivel_atencion * 100).toFixed(1)} %`}
+            </p>
+          </div>
+          <p className="mt-2 font-medium">
+            Diferencia de costo:{" "}
             {formatSoles(plan.costo_total_estimado - plan.original_costo_total_estimado)}
           </p>
           {plan.adjusted_at ? (

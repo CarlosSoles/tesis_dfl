@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   ModelInfo,
   PredictionResponse,
   PurchasePlan,
@@ -8,7 +8,7 @@
 
 export * from "./types";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 const TOKEN_KEY = "dfl_access_token";
 
 export class ApiError extends Error {
@@ -134,6 +134,17 @@ export async function downloadTemplate(): Promise<Blob> {
   });
   if (!response.ok) {
     throw new ApiError("No se pudo descargar la plantilla", response.status);
+  }
+  return response.blob();
+}
+
+export async function downloadWeeklyFile(fileId: string): Promise<Blob> {
+  const token = getToken();
+  const response = await fetch(`${API_BASE_URL}/api/v1/weekly-files/${fileId}/download`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) {
+    throw new ApiError("No se pudo descargar el archivo", response.status);
   }
   return response.blob();
 }

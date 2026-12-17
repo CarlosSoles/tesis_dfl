@@ -152,6 +152,7 @@ El ajuste del plan permite cambiar la acción por orden, recalcular el costo y c
 - `GET /api/v1/weeks/{week_iso}/planning-context`: muestra la semana objetivo, disponibilidad de features y órdenes.
 - `GET /api/v1/predictions`: historial de predicciones.
 - `GET /api/v1/weekly-files`: historial de archivos cargados.
+- `GET /api/v1/weekly-files/{id}/download`: descarga del archivo original.
 - `GET /api/v1/audit-logs`: historial de auditoría.
 - `GET /api/v1/users`, `POST /api/v1/users`, `PATCH /api/v1/users/{id}`, `POST /api/v1/users/{id}/reset-password`: gestión de usuarios y roles.
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { ApiError } from "../api/client";
+import { ApiError, downloadWeeklyFile } from "../api/client";
 import { listWeeklyFiles } from "../api/operations";
 import type { WeeklyFileRead } from "../api/types";
 import { formatDateTime } from "../lib/format";
@@ -17,6 +17,20 @@ export default function WeeklyFileHistory() {
         setError(cause instanceof ApiError ? cause.message : "No se pudo cargar el historial."),
       );
   }, []);
+
+  async function handleDownload(file: WeeklyFileRead) {
+    try {
+      const blob = await downloadWeeklyFile(file.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.original_filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("No se pudo descargar el archivo.");
+    }
+  }
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -44,6 +58,7 @@ export default function WeeklyFileHistory() {
                 <th className="px-3 py-2">Estado</th>
                 <th className="px-3 py-2">Archivo</th>
                 <th className="px-3 py-2">Cargado</th>
+                <th className="px-3 py-2" />
               </tr>
             </thead>
             <tbody>
@@ -57,6 +72,15 @@ export default function WeeklyFileHistory() {
                   <td className="max-w-56 truncate px-3 py-2">{item.original_filename}</td>
                   <td className="whitespace-nowrap px-3 py-2 text-slate-500">
                     {formatDateTime(item.uploaded_at)}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    <button
+                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      type="button"
+                      onClick={() => handleDownload(item)}
+                    >
+                      Descargar
+                    </button>
                   </td>
                 </tr>
               ))}

@@ -95,6 +95,7 @@ El archivo queda en `backend/models/caja_dfl_v1.json`.
 | POST | `/api/v1/weekly-files` | Carga y validación semanal. |
 | GET | `/api/v1/weekly-files` | Lista de archivos. |
 | GET | `/api/v1/weekly-files/{id}` | Detalle de un archivo. |
+| GET | `/api/v1/weekly-files/{id}/download` | Descargar el archivo cargado. |
 | POST | `/api/v1/weeks/{week_iso}/predict-cash` | Predicción de caja t+2. |
 | GET | `/api/v1/weeks/{week_iso}/planning-context` | Contexto de la semana objetivo. |
 | GET | `/api/v1/predictions` | Historial de predicciones. |

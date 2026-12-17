@@ -4,7 +4,7 @@ import { ApiError } from "../api/client";
 import { activateModel, getModels } from "../api/operations";
 import type { ModelVersion } from "../api/types";
 import { formatDateTime, formatSoles } from "../lib/format";
-import { ErrorBanner, SectionHeader, StatusBadge } from "./ui";
+import { ErrorBanner, SectionHeader } from "./ui";
 
 export default function ModelsSection() {
   const [models, setModels] = useState<ModelVersion[]>([]);
@@ -67,7 +67,15 @@ export default function ModelsSection() {
                     <td className="px-3 py-2 font-medium text-slate-900">{model.model_id}</td>
                     <td className="px-3 py-2">v{model.version}</td>
                     <td className="px-3 py-2">
-                      <StatusBadge value={model.is_active ? "approved" : "draft"} />
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          model.is_active
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {model.is_active ? "Activo" : "Inactivo"}
+                      </span>
                     </td>
                     <td className="px-3 py-2">{formatSoles(model.delta)}</td>
                     <td className="px-3 py-2">{formatSoles(model.validation_total_cost)}</td>

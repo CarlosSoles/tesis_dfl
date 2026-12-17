@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 from io import BytesIO
+from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db, require_roles
@@ -89,3 +90,32 @@ def get_weekly_file(
     if weekly_file is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Archivo no encontrado")
     return WeeklyFileRead.model_validate(weekly_file)
+
+
+@router.get("/{file_id}/download")
+def download_weekly_file(
+    file_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> FileResponse:
+    weekly_file = get_by_id(db, file_id)
+    if weekly_file is None or not weekly_file.storage_path:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Archivo no encontrado",
+        )
+    path = Path(weekly_file.storage_path)
+    if not path.exists():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El archivo ya no está disponible en el servidor.",
+        )
+    return FileResponse(
+        path,
+        filename=weekly_file.original_filename,
+        media_type=(
+            "text/csv"
+            if path.suffix.lower() == ".csv"
+            else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        ),
+    )
