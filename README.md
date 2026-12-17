@@ -19,11 +19,13 @@ tesis_dfl/
 │   └── processed/      panel_semanal · panel_rubro · panel_modelo
 ├── notebooks/          01 → 06, en orden de ejecución
 ├── src/dfl/            paquete con toda la lógica
+├── backend/            API FastAPI, base de datos y pruebas
+├── frontend/           interfaz React + Vite + TypeScript + Tailwind
 ├── outputs/
 │   ├── figuras/        fig_6_01 … fig_6_09 (300 ppp)
 │   ├── tablas/         tab_6_01 … tab_6_14 (CSV + XLSX)
 │   └── logs/           bitácora de depuración
-├── docs/               decisiones metodológicas, diccionario de variables, especificación del producto software, plan del OE3, prompt del diagrama
+├── docs/               decisiones metodológicas, diccionario, especificación, plan e implementación del OE3, prompt del diagrama
 ├── requirements.txt
 └── README.md
 ```
@@ -99,8 +101,9 @@ quede sin una frase que la interprete.
   entrenamiento y 52 de prueba. La calibración redujo el costo total de la decisión 43,1 %
   frente al MSE (p = 0,0171) y elevó la atención de 94,3 % a 97,8 %. Detalle en
   [`docs/oe2_implementacion.md`](docs/oe2_implementacion.md).
-- **OE3:** modelo de asignación (mochila 0-1) y plataforma web de tres capas. El optimizador ya
-  existe y es reutilizable.
+- **OE3:** backend implementado y frontend compilando. Incluye autenticación, importación histórica,
+  carga semanal, features, consumo del modelo DFL, optimizador y registro de decisiones. Detalle en
+  [`docs/oe3_implementacion.md`](docs/oe3_implementacion.md).
 - **OE4:** evaluación de las tres políticas con prueba pareada por semana (n = 52).
 
 ## 6. Reproducibilidad
@@ -108,3 +111,40 @@ quede sin una frase que la interprete.
 - Semilla única y parámetros en `src/dfl/config.py`.
 - Toda tabla y figura se regenera ejecutando los notebooks en orden.
 - La bitácora de depuración queda en `outputs/logs/` para auditar cualquier cambio de cifras.
+
+## 7. Software del OE3
+
+La especificación está en [`docs/especificacion_producto_software.md`](docs/especificacion_producto_software.md)
+y el plan de trabajo en [`docs/plan_trabajo_oe3.md`](docs/plan_trabajo_oe3.md). El estado de la
+implementación está en [`docs/oe3_implementacion.md`](docs/oe3_implementacion.md).
+El paso a paso de despliegue está en [`docs/despliegue.md`](docs/despliegue.md).
+
+El esqueleto usa:
+
+- PostgreSQL local con Docker Compose.
+- Backend FastAPI en `backend/`.
+- Frontend React, Vite, TypeScript y Tailwind en `frontend/`.
+- Neon como base de datos de producción.
+- Render como backend de producción.
+- Cloudflare Pages como frontend de producción.
+
+El backend ya expone autenticación, carga semanal, predicción de caja, generación de plan y
+registro de la decisión del comprador. El frontend incluye login, carga semanal, predicción y
+revisión del plan.
+
+Comandos base:
+
+```powershell
+docker compose up -d db
+cd backend
+copy .env.example .env
+alembic upgrade head
+uvicorn app.main:app --reload --port 8000
+```
+
+```powershell
+cd frontend
+npm install
+copy .env.example .env
+npm run dev
+```

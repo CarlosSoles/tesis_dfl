@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dfl-postgres
+    environment:
+      POSTGRES_DB: dfl
+      POSTGRES_USER: dfl
+      POSTGRES_PASSWORD: dfl
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dfl -d dfl"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: dfl-backend
+    environment:
+      APP_NAME: DFL API
+      ENVIRONMENT: local
+      DATABASE_URL: postgresql+psycopg://dfl:dfl@db:5432/dfl
+      JWT_SECRET: change-me-in-local
+      CORS_ORIGINS: http://localhost:5173
+      LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  postgres_data:

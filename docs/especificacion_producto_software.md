@@ -485,4 +485,6 @@ El OE3 se considera cumplido cuando:
 - [Diccionario de variables](diccionario_variables.md)
 - [Implementación del OE2](oe2_implementacion.md)
 - [Plan de trabajo del OE3](plan_trabajo_oe3.md)
+- [Implementación del OE3](oe3_implementacion.md)
+- [Despliegue](despliegue.md)
 - [README del proyecto](../README.md)

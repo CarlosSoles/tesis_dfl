@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: dfl-backend
+    runtime: docker
+    region: ohio
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: DFL API
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_DIRECT
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "480"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: MODEL_PATH
+        value: models/caja_dfl_v1.json
+      - key: UPLOAD_DIR
+        value: uploads/weekly
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      - key: LOG_LEVEL
+        value: INFO
