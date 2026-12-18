@@ -5,7 +5,7 @@ import { useAuth } from "../context/auth-context";
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

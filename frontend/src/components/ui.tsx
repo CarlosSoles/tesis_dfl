@@ -10,6 +10,16 @@ const statusStyles: Record<string, string> = {
   rejected: "bg-rose-100 text-rose-800",
 };
 
+const statusLabels: Record<string, string> = {
+  processed: "Procesado",
+  approved: "Aprobado",
+  draft: "Borrador",
+  uploaded: "Cargado",
+  validated: "Validado",
+  adjusted: "Ajustado",
+  rejected: "Rechazado",
+};
+
 export function StatusBadge({ value }: { value: string }) {
   return (
     <span
@@ -17,7 +27,7 @@ export function StatusBadge({ value }: { value: string }) {
         statusStyles[value] ?? "bg-slate-100 text-slate-700"
       }`}
     >
-      {value}
+      {statusLabels[value] ?? value}
     </span>
   );
 }

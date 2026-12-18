@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ApiError } from "../api/client";
 import { activateModel, getModels } from "../api/operations";
 import type { ModelVersion } from "../api/types";
-import { formatDateTime, formatSoles } from "../lib/format";
+import { formatSoles } from "../lib/format";
 import { ErrorBanner, SectionHeader } from "./ui";
 
 export default function ModelsSection() {
@@ -57,7 +57,6 @@ export default function ModelsSection() {
                   <th className="px-3 py-2">Estado</th>
                   <th className="px-3 py-2">Sesgo</th>
                   <th className="px-3 py-2">Costo validación</th>
-                  <th className="px-3 py-2">Registrado</th>
                   <th className="px-3 py-2" />
                 </tr>
               </thead>
@@ -79,9 +78,6 @@ export default function ModelsSection() {
                     </td>
                     <td className="px-3 py-2">{formatSoles(model.delta)}</td>
                     <td className="px-3 py-2">{formatSoles(model.validation_total_cost)}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500">
-                      {formatDateTime(model.created_at)}
-                    </td>
                     <td className="px-3 py-2 text-right">
                       {!model.is_active ? (
                         <button
@@ -109,7 +105,7 @@ export default function ModelsSection() {
             El reentrenamiento se hace fuera de la API. Se exporta un artefacto y luego se registra
             como una nueva versión.
           </p>
-          <pre className="mt-3 overflow-auto rounded-lg bg-slate-950 p-3 text-xs leading-5 text-slate-100">
+          <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-slate-950 p-3 text-xs leading-5 text-slate-100">
             {`python scripts/export_model_artifact.py
 cd backend
 python -m app.cli.register_model --path models/caja_dfl_v1.json --activate`}

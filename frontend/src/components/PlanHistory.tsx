@@ -80,7 +80,7 @@ export default function PlanHistory({
                       type="button"
                       onClick={() => handleView(plan.id)}
                     >
-                      Ver detalle
+                      Abrir
                     </button>
                   </td>
                 </tr>

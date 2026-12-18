@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 import { ApiError, downloadWeeklyFile } from "../api/client";
 import { listWeeklyFiles } from "../api/operations";
@@ -49,43 +49,33 @@ export default function WeeklyFileHistory() {
           />
         </div>
       ) : (
-        <div className="mt-4 overflow-auto rounded-lg border border-slate-200">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-100 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-3 py-2">Semana</th>
-                <th className="px-3 py-2">Versión</th>
-                <th className="px-3 py-2">Estado</th>
-                <th className="px-3 py-2">Archivo</th>
-                <th className="px-3 py-2">Cargado</th>
-                <th className="px-3 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {files.map((item) => (
-                <tr className="border-t border-slate-100" key={item.id}>
-                  <td className="px-3 py-2 font-medium text-slate-900">{item.week_iso}</td>
-                  <td className="px-3 py-2">v{item.version}</td>
-                  <td className="px-3 py-2">
-                    <StatusBadge value={item.status} />
-                  </td>
-                  <td className="max-w-56 truncate px-3 py-2">{item.original_filename}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-500">
-                    {formatDateTime(item.uploaded_at)}
-                  </td>
-                  <td className="px-3 py-2 text-right">
-                    <button
-                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      type="button"
-                      onClick={() => handleDownload(item)}
-                    >
-                      Descargar
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-4 max-h-[560px] space-y-2 overflow-auto pr-1">
+          {files.map((item) => (
+            <article className="rounded-lg border border-slate-200 bg-slate-50 p-3" key={item.id}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900">
+                    {item.week_iso}{" "}
+                    <span className="text-xs font-normal text-slate-500">
+                      versión {item.version}
+                    </span>
+                  </p>
+                  <p className="mt-1 truncate text-xs text-slate-500">{item.original_filename}</p>
+                </div>
+                <StatusBadge value={item.status} />
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-slate-500">{formatDateTime(item.uploaded_at)}</p>
+                <button
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  type="button"
+                  onClick={() => handleDownload(item)}
+                >
+                  Descargar
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </section>

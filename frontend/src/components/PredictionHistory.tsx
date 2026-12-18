@@ -39,31 +39,27 @@ export default function PredictionHistory() {
           />
         </div>
       ) : (
-        <div className="mt-4 overflow-auto rounded-lg border border-slate-200">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-100 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-3 py-2">Semana</th>
-                <th className="px-3 py-2">Objetivo</th>
-                <th className="px-3 py-2">Caja proyectada</th>
-                <th className="px-3 py-2">Modelo</th>
-                <th className="px-3 py-2">Fecha</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr className="border-t border-slate-100" key={item.id}>
-                  <td className="px-3 py-2 font-medium text-slate-900">{item.feature_week_iso}</td>
-                  <td className="px-3 py-2">{item.target_week_iso}</td>
-                  <td className="px-3 py-2">{formatSoles(item.cash_projection)}</td>
-                  <td className="px-3 py-2">v{item.model_version}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-500">
-                    {formatDateTime(item.created_at)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-4 max-h-[560px] space-y-2 overflow-auto pr-1">
+          {items.map((item) => (
+            <article className="rounded-lg border border-slate-200 bg-slate-50 p-3" key={item.id}>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-slate-900">
+                    {item.feature_week_iso} → {item.target_week_iso}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Modelo {item.model_id}, versión {item.model_version}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-slate-900">
+                    {formatSoles(item.cash_projection)}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">{formatDateTime(item.created_at)}</p>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </section>
