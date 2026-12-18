@@ -16,15 +16,45 @@ OUTPUT = ROOT / "OE3_avance_parcial.docx"
 FONT = "Times New Roman"
 
 
-def shade(cell, color: str) -> None:
+def set_table_borders(table) -> None:
+    tbl_pr = table._tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "bottom"):
+        element = OxmlElement(f"w:{edge}")
+        element.set(qn("w:val"), "single")
+        element.set(qn("w:sz"), "12")
+        element.set(qn("w:space"), "0")
+        element.set(qn("w:color"), "000000")
+        borders.append(element)
+    for edge in ("left", "right", "insideH", "insideV"):
+        element = OxmlElement(f"w:{edge}")
+        element.set(qn("w:val"), "none")
+        element.set(qn("w:sz"), "0")
+        element.set(qn("w:space"), "0")
+        element.set(qn("w:color"), "auto")
+        borders.append(element)
+    old = tbl_pr.find(qn("w:tblBorders"))
+    if old is not None:
+        tbl_pr.remove(old)
+    tbl_pr.append(borders)
+
+
+def set_bottom_border(cell) -> None:
     tc_pr = cell._tc.get_or_add_tcPr()
-    shd = OxmlElement("w:shd")
-    shd.set(qn("w:fill"), color)
-    tc_pr.append(shd)
+    borders = tc_pr.find(qn("w:tcBorders"))
+    if borders is None:
+        borders = OxmlElement("w:tcBorders")
+        tc_pr.append(borders)
+    bottom = OxmlElement("w:bottom")
+    bottom.set(qn("w:val"), "single")
+    bottom.set(qn("w:sz"), "8")
+    bottom.set(qn("w:space"), "0")
+    bottom.set(qn("w:color"), "000000")
+    borders.append(bottom)
 
 
-def set_cell_text(cell, text: str, *, bold: bool = False, size: float = 9.5,
-                  center: bool = False) -> None:
+def set_cell_text(cell, text: str, *, bold: bool = False, size: float = 12,
+                  center: bool = True) -> None:
     cell.text = ""
     paragraph = cell.paragraphs[0]
     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER if center else WD_ALIGN_PARAGRAPH.LEFT
@@ -38,6 +68,40 @@ def set_cell_text(cell, text: str, *, bold: bool = False, size: float = 9.5,
 
 
 def add_caption(number: str, title: str) -> None:
+    paragraph = DOC.add_paragraph(style="List Paragraph")
+    paragraph.paragraph_format.keep_with_next = True
+    paragraph.paragraph_format.left_indent = Pt(0)
+    paragraph.paragraph_format.space_before = Pt(0)
+    paragraph.paragraph_format.space_after = Pt(0)
+    paragraph.paragraph_format.line_spacing = 1.0
+    run = paragraph.add_run(number)
+    run.font.name = FONT
+    run.font.size = Pt(12)
+    run.font.bold = True
+    paragraph2 = DOC.add_paragraph(style="List Paragraph")
+    paragraph2.paragraph_format.keep_with_next = True
+    paragraph2.paragraph_format.left_indent = Pt(0)
+    paragraph2.paragraph_format.space_before = Pt(1)
+    paragraph2.paragraph_format.space_after = Pt(3)
+    paragraph2.paragraph_format.line_spacing = 1.0
+    run = paragraph2.add_run(title)
+    run.font.name = FONT
+    run.font.size = Pt(12)
+    run.font.italic = True
+
+
+def add_source() -> None:
+    paragraph = DOC.add_paragraph(style="List Paragraph")
+    paragraph.paragraph_format.left_indent = Pt(0)
+    paragraph.paragraph_format.space_before = Pt(2)
+    paragraph.paragraph_format.space_after = Pt(0)
+    paragraph.paragraph_format.line_spacing = 1.0
+    run = paragraph.add_run("Nota. Elaboración propia.")
+    run.font.name = FONT
+    run.font.size = Pt(12)
+
+
+def add_figure_caption(number: str, title: str) -> None:
     paragraph = DOC.add_paragraph()
     paragraph.paragraph_format.keep_with_next = True
     paragraph.paragraph_format.space_before = Pt(6)
@@ -56,7 +120,7 @@ def add_caption(number: str, title: str) -> None:
     run.font.italic = True
 
 
-def add_source() -> None:
+def add_figure_source() -> None:
     paragraph = DOC.add_paragraph()
     paragraph.paragraph_format.space_before = Pt(0)
     paragraph.paragraph_format.space_after = Pt(8)
@@ -68,11 +132,11 @@ def add_source() -> None:
 
 def add_table(key: str) -> None:
     item = TABLES[key]
-    add_caption(f"Tabla {item['number']}.", item["title"])
+    add_caption(f"Tabla {item['number']}", item["title"])
     table = DOC.add_table(rows=1, cols=len(item["headers"]))
-    table.style = "Table Grid"
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.alignment = WD_TABLE_ALIGNMENT.LEFT
     table.autofit = False
+    set_table_borders(table)
     for index, width in enumerate(item["widths"]):
         table.columns[index].width = Cm(width)
     header = table.rows[0]
@@ -84,8 +148,8 @@ def add_table(key: str) -> None:
         cell = header.cells[index]
         cell.width = Cm(item["widths"][index])
         cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-        shade(cell, "D9E2F3")
-        set_cell_text(cell, text, bold=True, center=True)
+        set_bottom_border(cell)
+        set_cell_text(cell, text, bold=True)
     for row in item["rows"]:
         cells = table.add_row().cells
         for index, text in enumerate(row):
@@ -110,8 +174,8 @@ def add_figure(key: str) -> None:
     picture.paragraph_format.space_before = Pt(6)
     picture.paragraph_format.space_after = Pt(2)
     picture.add_run().add_picture(str(ROOT / item["path"]), width=Inches(6.2))
-    add_caption(f"Figura {item['number']}.", item["title"])
-    add_source()
+    add_figure_caption(f"Figura {item['number']}.", item["title"])
+    add_figure_source()
 
 
 def add_page_number(paragraph) -> None:
